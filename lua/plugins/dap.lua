@@ -23,19 +23,29 @@ return {
       local dap = require("dap")
       local dapui = require("dapui")
 
-      -- gdb 14+ supports DAP natively via --interpreter=dap (Linux default).
+      -- codelldb (preferred): VSCode lldb adapter installed via Mason.
+      -- Better template/STL pretty-printing, better behavior on optimized
+      -- binaries (PGO/LTO/BOLT) than gdb's native DAP.
+      local codelldb_root = vim.fn.stdpath("data") .. "/mason/packages/codelldb"
+      local codelldb_bin = codelldb_root .. "/extension/adapter/codelldb"
+      local has_codelldb = vim.fn.executable(codelldb_bin) == 1
+      if has_codelldb then
+        dap.adapters.codelldb = {
+          type = "server",
+          port = "${port}",
+          executable = {
+            command = codelldb_bin,
+            args = { "--port", "${port}" },
+          },
+        }
+      end
+
+      -- gdb 14+ DAP-native (fallback or for record/replay, catch syscall).
       dap.adapters.gdb = {
         type = "executable",
         command = "gdb",
         args = { "--interpreter=dap", "--eval-command", "set print pretty on" },
       }
-
-      -- Uncomment after `sudo apt install lldb-18` if you prefer lldb.
-      -- dap.adapters.lldb = {
-      --   type = "executable",
-      --   command = "/usr/bin/lldb-dap-18",
-      --   name = "lldb",
-      -- }
 
       local last_program = vim.fn.getcwd() .. "/build/debug/photon"
       local last_args = "config/commands/dev/trading.json"
@@ -81,24 +91,43 @@ return {
         return coroutine.yield()
       end
 
-      dap.configurations.cpp = {
-        {
-          name = "Launch Photon (gdb)",
-          type = "gdb",
+      local function prompt_program()
+        local input = vim.fn.input("Path to executable: ", last_program, "file")
+        if input ~= "" then last_program = input end
+        return last_program
+      end
+
+      local function prompt_args()
+        local chosen = pick_config()
+        return { chosen }
+      end
+
+      dap.configurations.cpp = {}
+
+      if has_codelldb then
+        table.insert(dap.configurations.cpp, {
+          name = "Launch Photon (codelldb)",
+          type = "codelldb",
           request = "launch",
           cwd = "${workspaceFolder}",
-          stopAtBeginningOfMainSubprogram = false,
-          program = function()
-            local input = vim.fn.input("Path to executable: ", last_program, "file")
-            if input ~= "" then last_program = input end
-            return last_program
-          end,
-          args = function()
-            local chosen = pick_config()
-            return { chosen }
-          end,
-        },
-      }
+          stopOnEntry = false,
+          program = prompt_program,
+          args = prompt_args,
+          terminal = "integrated",
+          sourceLanguages = { "cpp", "c" },
+        })
+      end
+
+      table.insert(dap.configurations.cpp, {
+        name = "Launch Photon (gdb)",
+        type = "gdb",
+        request = "launch",
+        cwd = "${workspaceFolder}",
+        stopAtBeginningOfMainSubprogram = false,
+        program = prompt_program,
+        args = prompt_args,
+      })
+
       dap.configurations.c = dap.configurations.cpp
 
       dapui.setup({
