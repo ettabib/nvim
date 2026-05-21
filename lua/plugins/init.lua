@@ -78,6 +78,23 @@ return {
     "nvim-telescope/telescope.nvim",
     opts = function(_, opts)
       opts.defaults = opts.defaults or {}
+      opts.defaults.layout_strategy = "horizontal"
+      opts.defaults.layout_config = vim.tbl_deep_extend("force", opts.defaults.layout_config or {}, {
+
+        horizontal = {
+          preview_width = 0.45,
+          prompt_position = "top",
+        },
+
+        vertical = {
+          width = 0.95,
+          height = 0.95,
+        },
+
+        width = 0.98,
+        height = 0.95,
+
+      })
       opts.defaults.file_ignore_patterns = {
         "build/",
         "build%-debug/",

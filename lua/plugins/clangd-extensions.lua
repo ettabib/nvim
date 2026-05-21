@@ -4,8 +4,8 @@ return {
     ft = { "c", "cpp", "objc", "objcpp", "cuda" },
     opts = {
       inlay_hints = {
-        inline = vim.fn.has("nvim-0.10") == 1,
-        only_current_line = false,
+        inline = false,
+        only_current_line = true,
         show_parameter_hints = true,
         parameter_hints_prefix = "<- ",
         other_hints_prefix = "=> ",
