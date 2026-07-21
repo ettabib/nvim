@@ -123,9 +123,15 @@ return {
         "--glob",
         "!.git/",
       }
+      -- Debian/Ubuntu install fd as `fdfind`; other distros as `fd`. If neither
+      -- exists, leave find_command unset so Telescope falls back to its rg-based
+      -- default instead of crashing with "fd: Executable not found".
+      local fd = (vim.fn.executable("fd") == 1 and "fd")
+        or (vim.fn.executable("fdfind") == 1 and "fdfind")
+        or nil
       opts.pickers = vim.tbl_deep_extend("force", opts.pickers or {}, {
         find_files = {
-          find_command = { "fd", "--type", "f", "--hidden", "--exclude", ".git" },
+          find_command = fd and { fd, "--type", "f", "--hidden", "--exclude", ".git" } or nil,
         },
       })
       return opts
