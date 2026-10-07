@@ -1,0 +1,15 @@
+#!/usr/bin/env node
+const fs = require("fs");
+const os = require("os");
+const { Formatter, FracturedJsonOptions, CommentPolicy } = require(os.homedir() + "/.local/share/fjson/node_modules/fracturedjsonjs");
+
+const options = new FracturedJsonOptions();
+options.MaxTotalLineLength = Number(process.env.FJSON_WIDTH || 120);
+options.IndentSpaces = 2;
+options.CommentPolicy = CommentPolicy.Preserve;
+options.PreserveBlankLines = true;
+
+const formatter = new Formatter();
+formatter.Options = options;
+const input = fs.readFileSync(process.argv[2] || 0, "utf8");
+process.stdout.write(formatter.Reformat(input));
