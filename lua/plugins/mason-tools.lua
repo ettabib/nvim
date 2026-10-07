@@ -12,6 +12,7 @@ return {
         -- Formatters
         "clang-format",
         "stylua",
+        "ruff",
         -- Debug adapters
         "debugpy",
         "codelldb",

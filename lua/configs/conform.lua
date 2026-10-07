@@ -3,8 +3,15 @@ local options = {
     lua = { "stylua" },
     cpp = { "clang-format" },
     c = { "clang-format" },
+    python = { "ruff_organize_imports", "ruff_format" },
+    json = { "fjson" },
+    jsonc = { "fjson" },
     -- css = { "prettier" },
     -- html = { "prettier" },
+  },
+
+  formatters = {
+    fjson = { command = "fjson", stdin = true },
   },
 
   -- format_on_save = {
