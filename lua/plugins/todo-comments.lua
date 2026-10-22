@@ -1,32 +1,22 @@
 return {
-  {
-    "folke/todo-comments.nvim",
-    event = { "BufReadPost", "BufNewFile" },
-    dependencies = { "nvim-lua/plenary.nvim" },
-    opts = {
-      signs = true,
-      keywords = {
-        FIX = { icon = " ", color = "error", alt = { "FIXME", "BUG", "ISSUE" } },
-        TODO = { icon = " ", color = "info" },
-        HACK = { icon = " ", color = "warning" },
-        WARN = { icon = " ", color = "warning", alt = { "WARNING", "XXX" } },
-        PERF = { icon = " ", alt = { "OPTIM", "PERFORMANCE", "OPTIMIZE" } },
-        SAFETY = { icon = " ", color = "warning" },
-        NOTE = { icon = " ", color = "hint", alt = { "INFO" } },
-        TEST = { icon = "⏲ ", color = "test", alt = { "TESTING", "PASSED", "FAILED" } },
-      },
-      highlight = {
-        pattern = [[.*<(KEYWORDS)\s*(\([^)]*\))?:]], -- match TODO(simon):
-      },
-      search = {
-        pattern = [[\b(KEYWORDS)(\([^)]*\))?:]],
-      },
+  "folke/todo-comments.nvim",
+  -- load on buffer read so tags are highlighted without pressing a key first
+  event = { "BufReadPost", "BufNewFile" },
+  dependencies = { "nvim-lua/plenary.nvim" },
+  opts = {
+    keywords = {
+      PERF = { icon = "⚡", color = "warning", alt = { "OPTIMIZE" } },
+      SAFETY = { icon = "🛡️", color = "hint" },
+      HACK = { icon = " ", color = "warning" },
+      FIXME = { icon = " ", color = "error", alt = { "FIX", "BUG" } },
+      TODO = { icon = " ", color = "info" },
     },
-    keys = {
-      { "<leader>xt", "<cmd>TodoTrouble<cr>", desc = "TODOs in Trouble" },
-      { "<leader>ft", "<cmd>TodoTelescope<cr>", desc = "Find TODOs" },
-      { "]o", function() require("todo-comments").jump_next() end, desc = "Next todo" },
-      { "[o", function() require("todo-comments").jump_prev() end, desc = "Prev todo" },
-    },
+  },
+  keys = {
+    -- Global search via Telescope (all keywords, SAFETY included)
+    { "<leader>ft", "<cmd>TodoTelescope<cr>", desc = "Find TODOs / FIXMEs" },
+    -- Quick navigation between tags
+    { "]t", function() require("todo-comments").jump_next() end, desc = "Next TODO" },
+    { "[t", function() require("todo-comments").jump_prev() end, desc = "Previous TODO" },
   },
 }
