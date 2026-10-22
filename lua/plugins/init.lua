@@ -15,7 +15,10 @@ return {
 
   {
     "nvim-treesitter/nvim-treesitter",
-    dependencies = { "nvim-treesitter/nvim-treesitter-textobjects" },
+    -- NvChad v2.5 (ensure_installed, textobjects module) targets the frozen
+    -- `master` API; the `main` rewrite ignores these opts and installs nothing.
+    branch = "master",
+    dependencies = { { "nvim-treesitter/nvim-treesitter-textobjects", branch = "master" } },
     opts = function(_, opts)
       opts.ensure_installed = vim.list_extend(opts.ensure_installed or {}, {
         "c",
