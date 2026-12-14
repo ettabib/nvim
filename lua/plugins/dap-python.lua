@@ -5,9 +5,20 @@ return {
     ft = "python",
     config = function()
       local dap_python = require("dap-python")
-      local photon_python = "/home/simo/opt/miniforge3/envs/photon/bin/python"
+      -- Debuggee interpreter: nearest .venv upward from cwd, else system python3.
+      -- Project-specific launch configs live in <project>/.vscode/launch.json.
+      local function project_python()
+        local venv = vim.fs.find(".venv", { upward = true, type = "directory", path = vim.fn.getcwd() })[1]
+        if venv and vim.fn.executable(venv .. "/bin/python") == 1 then
+          return venv .. "/bin/python"
+        end
+        return vim.fn.exepath("python3")
+      end
+      local photon_python = project_python()
+      -- debugpy itself comes from Mason.
+      local debugpy_python = vim.fn.expand("~/.local/share/nvim/mason/packages/debugpy/venv/bin/python")
 
-      dap_python.setup(photon_python)
+      dap_python.setup(debugpy_python)
       dap_python.test_runner = "pytest"
 
       local dap = require("dap")
@@ -81,6 +92,7 @@ return {
       }
 
       dap.configurations.python = vim.list_extend(etft_configs, dap.configurations.python or {})
+
     end,
   },
 }

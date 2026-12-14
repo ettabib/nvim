@@ -15,5 +15,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 local servers = { "html", "cssls", "clangd", "pyright" }
 vim.lsp.enable(servers)
 
--- per-server options live in ~/.config/nvim/lsp/<name>.lua
+-- per-server options live in ~/.config/nvim/after/lsp/<name>.lua
+-- (after/ so they override nvim-lspconfig's own lsp/<name>.lua)
 -- read :h vim.lsp.config for changing options of lsp servers
